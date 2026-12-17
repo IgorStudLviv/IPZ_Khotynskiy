@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+left to right direction
+actor "Клієнтський застосунок" as Client
+actor "SQLite" as Db
+rectangle "Сервер кінотеатру" {
+usecase "Видати сеанси\nта схему місць" as Catalog
+usecase "Створити бронювання" as Reserve
+usecase "Зареєструвати купівлю" as Buy
+usecase "Знайти замовлення\nза кодом" as Status
+usecase "Перевірити доступність\nмісця" as Check
+}
+Client -- Catalog
+Client -- Reserve
+Client -- Buy
+Client -- Status
+Reserve ..> Check : <<include>>
+Catalog -- Db
+Reserve -- Db
+Buy -- Db
+Status -- Db
+Check -- Db
+@enduml

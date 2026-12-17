@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Відкрити головне вікно;
+:Надіслати LIST_SESSIONS;
+if (Отримано список?) then (так)
+  :Показати сеанси;
+  :Вибрати сеанс;
+  :Надіслати GET_SEATS;
+  if (Отримано схему?) then (так)
+    :Показати стани місць;
+  else (ні)
+    :Показати причину помилки;
+  endif
+else (ні)
+  :Показати причину помилки;
+endif
+stop
+@enduml

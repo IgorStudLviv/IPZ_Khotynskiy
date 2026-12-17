@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Прийняти запит TCP;
+switch (Команда?)
+case (LIST_SESSIONS)
+  :Прочитати розклад;
+case (GET_SEATS)
+  :Прочитати місця та їх стани;
+case (GET_ORDER)
+  :Знайти замовлення за кодом;
+endswitch
+if (Дані доступні?) then (так)
+  :Повернути ok=true і дані;
+else (ні)
+  :Повернути ok=false і код помилки;
+endif
+stop
+@enduml

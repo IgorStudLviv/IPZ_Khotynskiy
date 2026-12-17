@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net40</TargetFramework>
+    <LangVersion>4</LangVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Cinema.Probe</AssemblyName>
+    <RootNamespace>Cinema</RootNamespace>
+    <ProjectGuid>{41A335E7-C8FA-4B30-AFB2-6D4AFBFDF1D9}</ProjectGuid>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Protocol.cs" Link="Protocol.cs" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>

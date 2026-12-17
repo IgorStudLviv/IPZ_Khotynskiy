@@ -1,0 +1,26 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+left to right direction
+actor "Глядач" as User
+actor "TCP-сервер" as Remote
+rectangle "Клієнт кінотеатру" {
+usecase "Переглянути сеанси" as Shows
+usecase "Переглянути місця" as Seats
+usecase "Забронювати місце" as Reserve
+usecase "Купити квиток" as Buy
+usecase "Перевірити статус замовлення" as Status
+}
+User -- Shows
+User -- Seats
+User -- Reserve
+User -- Buy
+User -- Status
+Shows -- Remote
+Seats -- Remote
+Reserve -- Remote
+Buy -- Remote
+Status -- Remote
+@enduml

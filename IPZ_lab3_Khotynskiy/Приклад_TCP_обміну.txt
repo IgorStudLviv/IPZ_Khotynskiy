@@ -1,0 +1,4 @@
+{"cmd": "RESERVE", "session": 2, "row": 2, "seat": 3, "name": "Олена"}
+{"ok": true, "order": {"Code": "362819DDB64B4AF3BB926093D2258D8E", "Film": "Останній кадр", "Hall": "Зала 2", "Price": 180, "Row": 2, "Seat": 3, "Session": 2, "Start": "2026-12-17 17:30", "State": "RESERVED"}}
+00:55:00 RESERVE          OK
+('362819DDB64B4AF3BB926093D2258D8E', 2, 2, 3, 'Олена', 180, 'RESERVED')

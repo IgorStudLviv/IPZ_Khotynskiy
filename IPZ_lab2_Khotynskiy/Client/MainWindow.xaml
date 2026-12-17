@@ -1,0 +1,46 @@
+<Window x:Class="Cinema.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Кінотеатр — квитки"
+        Width="940" Height="690" MinWidth="800" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Background}"
+        Foreground="{StaticResource Ink}" FontSize="14" Loaded="LoadWindow">
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="125"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <TextBlock FontSize="29" FontWeight="Bold" Text="Квитки в кінотеатр"/>
+    <DockPanel Grid.Row="1" Margin="0,13,0,7">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Оновити сеанси" Click="RefreshSessions"/>
+        <Button Content="Знайти замовлення" Click="FindOrder"/>
+      </StackPanel>
+      <TextBlock Text="Розклад сеансів" FontWeight="Bold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DataGrid Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+              ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession, Mode=TwoWay}"
+              SelectionChanged="SelectSession" AutomationProperties.Name="Розклад сеансів">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Фільм" Binding="{Binding Film}" Width="*"/>
+        <DataGridTextColumn Header="Початок" Binding="{Binding Start}" Width="165"/>
+        <DataGridTextColumn Header="Зала" Binding="{Binding Hall}" Width="105"/>
+        <DataGridTextColumn Header="Ціна, грн" Binding="{Binding Price}" Width="105"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock Grid.Row="3" Text="Місця вибраного сеансу" FontWeight="Bold" Margin="0,15,0,7"/>
+    <DataGrid Grid.Row="4" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+              ItemsSource="{Binding Seats}" SelectedItem="{Binding SelectedSeat, Mode=TwoWay}"
+              AutomationProperties.Name="Місця вибраного сеансу">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Ряд" Binding="{Binding Row}" Width="100"/>
+        <DataGridTextColumn Header="Місце" Binding="{Binding Number}" Width="100"/>
+        <DataGridTextColumn Header="Стан" Binding="{Binding Label}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,8">
+      <Button Content="Забронювати" Click="Reserve"/>
+      <Button Content="Купити квиток" Style="{StaticResource PrimaryButton}" Click="Buy"/>
+    </StackPanel>
+    <TextBlock Grid.Row="6" Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Status}"/>
+  </Grid>
+</Window>

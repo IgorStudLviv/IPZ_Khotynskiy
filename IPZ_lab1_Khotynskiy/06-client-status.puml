@@ -1,0 +1,17 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Відкрити діалог замовлення;
+:Ввести код;
+:Надіслати GET_ORDER;
+if (Код знайдено?) then (так)
+  :Показати сеанс, місце,
+суму й статус;
+else (ні)
+  :Показати причину відмови;
+endif
+stop
+@enduml

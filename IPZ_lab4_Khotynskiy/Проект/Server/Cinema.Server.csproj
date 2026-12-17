@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net40</TargetFramework>
+    <LangVersion>4</LangVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Cinema.Server</AssemblyName>
+    <RootNamespace>Cinema</RootNamespace>
+    <ProjectGuid>{D4675572-6E0B-448D-97C9-51089E0A2603}</ProjectGuid>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Protocol.cs" Link="Protocol.cs" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>

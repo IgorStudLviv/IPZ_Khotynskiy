@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+if (Є код бронювання?) then (так)
+  :Ввести код;
+  :Запитати GET_ORDER;
+  if (Бронювання знайдено?) then (так)
+    :Показати замовлення і ціну;
+  else (ні)
+    :Показати причину відмови;
+    stop
+  endif
+else (ні)
+  :Вибрати вільне місце;
+  :Ввести ім’я та перевірити ціну;
+endif
+if (Купівлю підтверджено?) then (так)
+  :Надіслати BUY з кодом або місцем;
+  if (Отримано квиток?) then (так)
+    :Показати код квитка;
+  else (ні)
+    :Показати причину відмови;
+  endif
+  :Оновити схему місць;
+else (ні)
+  :Завершити діалог;
+endif
+stop
+@enduml

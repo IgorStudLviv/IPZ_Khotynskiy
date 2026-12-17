@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квитки в кінотеатр</title>
+<style>
+  :root { --bg:#f1f5f4; --ink:#172c2a; --accent:#176657; --action:#ddeae6 }
+  *{box-sizing:border-box} body{margin:0;background:#e1e8e5;color:var(--ink);font:16px 'DejaVu Sans',sans-serif}
+  main{margin:22px auto;background:var(--bg);border:1px solid #a8bcb4;border-radius:10px;max-width:1060px;padding:19px 24px}
+  h1{font-size:29px;margin:0 0 9px} h2{font-size:17px;margin:0} h3{font-size:24px;margin:0 0 14px}
+  .mode{font-size:13px;color:#38534b;margin:0 0 13px}
+  .bar,.actions{display:flex;align-items:center;gap:8px;margin:11px 0 8px}.bar h2{margin-right:auto}
+  button{border:1px solid #a1b8af;padding:8px 12px;background:var(--action);color:var(--ink);border-radius:5px;font:inherit;cursor:pointer}
+  button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+  button:disabled{opacity:.43;cursor:default} table{width:100%;border-collapse:collapse;background:white}
+  th,td{padding:6px 12px;text-align:left;border-bottom:1px solid #dbe6e1;font-size:15px}
+  th{background:#e7efeb} tbody tr:nth-child(even){background:#f7faf8}
+  tr.selected{background:#c8e3d9 !important;outline:1px solid #6b9d8c;outline-offset:-1px}
+  tr[data-index]{cursor:pointer} .scroller{height:211px;overflow:auto;border:1px solid #b7c9c0}
+  .grid{border:1px solid #b7c9c0}.scroller th{position:sticky;top:0}
+  .actions{margin-top:12px} .status{font-size:14px;min-height:19px;margin:9px 0 0}
+  dialog{background:var(--bg);color:var(--ink);width:552px;border:1px solid #88a59b;border-radius:10px;padding:24px;box-shadow:0 14px 45px #192d26aa}
+  dialog::backdrop{background:#243f355c} dialog p{white-space:pre-line;line-height:1.5}
+  label{display:block;margin-bottom:5px} input{width:100%;font:inherit;color:var(--ink);padding:8px;border:1px solid #94aca2;border-radius:4px}
+  .end{justify-content:flex-end}.error{color:#812334}
+</style>
+<main>
+  <h1 id="heading"></h1><p id="mode" class="mode"></p>
+  <div class="bar"><h2 id="sessions-label"></h2><button id="refresh"></button><button id="find"></button></div>
+  <div class="grid"><table id="sessions"></table></div>
+  <div class="bar"><h2 id="seats-label"></h2></div>
+  <div class="scroller"><table id="seats"></table></div>
+  <div class="actions"><button id="reserve"></button><button id="buy" class="primary"></button></div>
+  <p class="status" id="status" role="status"></p>
+</main>
+<dialog id="booking">
+  <h3 id="booking-title"></h3><p id="booking-details"></p>
+  <label id="name-label" for="name"></label><input id="name" maxlength="80">
+  <p class="error" id="booking-error"></p>
+  <div class="actions end"><button id="cancel"></button><button id="submit" class="primary"></button></div>
+</dialog>
+<dialog id="order">
+  <h3 id="order-title"></h3><label id="code-label" for="code"></label><input id="code" maxlength="80">
+  <p id="order-details"></p>
+  <div class="actions end"><button id="close"></button><button id="lookup"></button><button id="pay" class="primary" disabled></button></div>
+</dialog>
+<script>
+const by = id => document.getElementById(id);
+const labels = {FREE:"Вільне", RESERVED:"Заброньовано", SOLD:"Куплено"};
+let xaml, sessions = [], seats = [], session, seat, mode, displayedOrder;
+
+function write(id, text) { by(id).textContent = text; }
+function state(text) { write("status", text); }
+async function api(cmd, fields={}) {
+  const res = await fetch("/api", {method:"POST", body:JSON.stringify({cmd, ...fields})});
+  return res.json();
+}
+function table(id, headings, rows, active, pick) {
+  const table = by(id);
+  table.replaceChildren();
+  const head = table.createTHead().insertRow();
+  headings.forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    head.append(th);
+  });
+  const body = table.createTBody();
+  rows.forEach((row,i) => {
+    const tr = body.insertRow();
+    tr.dataset.index = i;
+    if (i === active) tr.classList.add("selected");
+    row.forEach(value => tr.insertCell().textContent = value);
+    tr.onclick = () => pick(i);
+  });
+}
+function draw() {
+  const [sessionColumns, seatColumns] = xaml.MainWindow.tables;
+  table("sessions", sessionColumns, sessions.map(x => [x.Film,x.Start,x.Hall,x.Price]),
+        sessions.indexOf(session), async i => { session=sessions[i]; await loadSeats(); });
+  table("seats", seatColumns, seats.map(x => [x.Row,x.Number,labels[x.State]]),
+        seats.indexOf(seat), i => { seat=seats[i]; draw(); });
+}
+async function loadSessions() {
+  const r = await api("LIST_SESSIONS");
+  if (!r.ok) { state(r.message); return; }
+  sessions=r.sessions; session=null; seats=[]; seat=null; draw();
+  state("Виберіть сеанс, щоб переглянути місця.");
+}
+async function loadSeats() {
+  if (!session) return;
+  const r = await api("GET_SEATS",{session:session.Id});
+  if (!r.ok) { state(r.message); return; }
+  seats=r.seats; seat=null; draw();
+  state("Виберіть вільне місце для бронювання або купівлі.");
+}
+function booking(cmd) {
+  if (!session || !seat || seat.State!=="FREE") { state("Виберіть вільне місце."); return; }
+  mode=cmd;
+  write("booking-title",cmd==="RESERVE" ? "Бронювання місця" : "Купівля квитка");
+  write("booking-details",session.Film+" · "+session.Start+" · "+session.Hall+"\nРяд "+seat.Row+
+        ", місце "+seat.Number+". Ціна: "+session.Price+" грн.");
+  by("name").value="";
+  write("booking-error","");
+  by("booking").showModal();
+  by("name").focus();
+}
+async function submit() {
+  const name=by("name").value.trim();
+  if (!name) { write("booking-error","Введіть ім’я глядача."); return; }
+  const r=await api(mode,{session:session.Id,row:seat.Row,seat:seat.Number,name});
+  by("booking").close();
+  await loadSeats();
+  if (r.ok) { openOrder(r.order); state("Код замовлення: "+r.order.Code); }
+  else state(r.message);
+}
+function display(order) {
+  displayedOrder=order;
+  by("code").value=order.Code;
+  by("pay").disabled=order.State!=="RESERVED";
+  write("order-details","Статус: "+labels[order.State].toLowerCase()+"\n"+order.Film+" · "+order.Start+
+        " · "+order.Hall+"\nРяд "+order.Row+", місце "+order.Seat+". Сума: "+order.Price+" грн.");
+}
+function openOrder(order) {
+  if (order) display(order);
+  else {
+    displayedOrder=null;
+    by("code").value="";
+    by("pay").disabled=true;
+    write("order-details","Введіть код, щоб переглянути стан замовлення.");
+  }
+  by("order").showModal();
+}
+async function orderAction(cmd) {
+  const r=await api(cmd,{code:by("code").value.trim()});
+  if (r.ok) { display(r.order); if (cmd==="BUY") await loadSeats(); }
+  else { by("pay").disabled=true; write("order-details",r.message); }
+}
+async function initialize() {
+  xaml=await (await fetch("/config")).json();
+  Object.entries({Background:"bg",Ink:"ink",Accent:"accent",ActionBackground:"action"}).forEach(([key, css]) =>
+    document.documentElement.style.setProperty("--"+css,xaml.colors[key]));
+  ["heading","sessions-label","seats-label"].forEach((id,i) => write(id,xaml.MainWindow.text[i]));
+  ["refresh","find","reserve","buy"].forEach((id,i) => write(id,xaml.MainWindow.buttons[i]));
+  ["cancel","submit"].forEach((id,i) => write(id,xaml.BookingWindow.buttons[i]));
+  ["close","lookup","pay"].forEach((id,i) => write(id,xaml.OrderWindow.buttons[i]));
+  write("order-title",xaml.OrderWindow.text[0]);
+  write("name-label",xaml.BookingWindow.labels[0]);
+  write("code-label",xaml.OrderWindow.labels[0]);
+  write("mode",xaml.offline ? "Попередній перегляд XAML · локальні дані C#" :
+    "Попередній перегляд XAML · підключено до TCP-сервера та SQLite");
+  by("refresh").onclick=loadSessions;
+  by("find").onclick=()=>openOrder();
+  by("reserve").onclick=()=>booking("RESERVE");
+  by("buy").onclick=()=>booking("BUY");
+  by("cancel").onclick=()=>by("booking").close();
+  by("submit").onclick=submit;
+  by("close").onclick=()=>by("order").close();
+  by("lookup").onclick=()=>orderAction("GET_ORDER");
+  by("pay").onclick=()=>{ if (confirm("Підтвердити купівлю квитка?")) orderAction("BUY"); };
+  by("code").oninput=()=>{
+    if (!displayedOrder || by("code").value!==displayedOrder.Code) {
+      by("pay").disabled=true; write("order-details","Натисніть «Перевірити», щоб переглянути замовлення.");
+    }
+  };
+  await loadSessions();
+}
+initialize();
+</script>
+</html>

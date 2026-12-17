@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Перевірити ім’я і координати;
+:Почати транзакцію;
+if (Місце існує і вільне?) then (так)
+  :Створити код;
+  :Внести запис RESERVED;
+  :Підтвердити транзакцію;
+  :Повернути код і суму;
+else (ні)
+  :Скасувати транзакцію;
+  :Повернути помилку;
+endif
+stop
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Вибрати вільне місце;
+:Відкрити діалог бронювання;
+:Ввести ім’я;
+if (Підтверджено?) then (так)
+  :Надіслати RESERVE;
+  if (Заявку прийнято?) then (так)
+    :Показати код і суму;
+  else (ні)
+    :Показати причину відмови;
+  endif
+  :Оновити схему місць;
+else (ні)
+  :Закрити діалог;
+endif
+stop
+@enduml

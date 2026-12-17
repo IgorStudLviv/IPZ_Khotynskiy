@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net40</TargetFramework>
+    <LangVersion>4</LangVersion>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Cinema.Client</AssemblyName>
+    <RootNamespace>Cinema</RootNamespace>
+    <ProjectGuid>{0CA7FED5-AE05-40F6-8961-B161778B8D42}</ProjectGuid>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <DefineConstants>$(DefineConstants);LAB2</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Protocol.cs" Link="Protocol.cs" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>

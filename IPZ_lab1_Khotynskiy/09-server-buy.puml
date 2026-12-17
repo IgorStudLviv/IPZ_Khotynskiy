@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam monochrome true
+start
+:Почати транзакцію;
+if (Є код?) then (так)
+  :Знайти замовлення;
+  if (Стан RESERVED?) then (так)
+    :Оновити стан на SOLD;
+  else (ні)
+    :Скасувати транзакцію;
+    :Повернути помилку;
+    stop
+  endif
+else (ні)
+  :Перевірити ім’я і місце;
+  if (Місце вільне?) then (так)
+    :Створити запис SOLD;
+  else (ні)
+    :Скасувати транзакцію;
+    :Повернути помилку;
+    stop
+  endif
+endif
+:Підтвердити транзакцію;
+:Повернути квиток;
+stop
+@enduml
